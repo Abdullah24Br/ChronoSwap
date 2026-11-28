@@ -170,7 +170,7 @@ describe("A direct session from request to archive (end to end)", () => {
     ]);
   });
 
-  it("refuses a request that starts less than 2 hours from now (Q-11)", async () => {
+  it("requires 30 minutes of notice and accepts the exact boundary (Q-11)", async () => {
     const unique = randomUUID();
     const category = await db.skillCategory.create({
       data: { slug: `soon-cat-${unique}`, nameAr: `تصنيف ${unique.slice(0, 6)}` },
@@ -183,15 +183,44 @@ describe("A direct session from request to archive (end to end)", () => {
     await db.userSkill.create({ data: { userId: teacher.id, skillId: skill.id, kind: "OFFERED" } });
     await grantWelcomeBonus(db, learner.id);
 
-    await expect(
-      requestSession(learner.id, {
-        teacherId: teacher.id,
-        skillId: skill.id,
-        startAt: new Date(Date.now() + 60 * MINUTE),
-        durationMinutes: 30,
-        goal: "جلسة بعد ساعة واحدة فقط",
-      }),
-    ).rejects.toMatchObject({ code: "TOO_SOON" });
-    expect((await wallet(learner.id)).frozenMinutes).toBe(0);
+    const now = new Date("2026-11-30T12:00:00Z");
+    await db.availabilitySlot.create({
+      data: {
+        userId: teacher.id,
+        weekday: now.getUTCDay(),
+        startMinute: 12 * 60,
+        endMinute: 13 * 60,
+        timezone: "UTC",
+      },
+    });
+
+    const booking = {
+      teacherId: teacher.id,
+      skillId: skill.id,
+      durationMinutes: 30 as const,
+      goal: "ممارسة المحادثة باللغة الإنجليزية",
+    };
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(now);
+      await expect(
+        requestSession(learner.id, {
+          ...booking,
+          startAt: new Date(now.getTime() + 30 * MINUTE - 1),
+        }),
+      ).rejects.toMatchObject({ code: "TOO_SOON", message: expect.stringContaining("30 دقيقة") });
+      expect((await wallet(learner.id)).frozenMinutes).toBe(0);
+
+      await expect(
+        requestSession(learner.id, {
+          ...booking,
+          startAt: new Date(now.getTime() + 30 * MINUTE),
+        }),
+      ).resolves.toMatchObject({ status: "PENDING" });
+      expect((await wallet(learner.id)).frozenMinutes).toBe(30);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

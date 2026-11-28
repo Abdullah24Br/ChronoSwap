@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { MIN_BOOKING_NOTICE_MINUTES } from "@/lib/rules";
 import { minutesToTimeString, WEEKDAYS } from "@/lib/time";
 import { requestSessionAction } from "@/server/actions/sessions";
 import {
@@ -283,6 +284,7 @@ export function SessionBookingForm({
               required
             />
             <p className="text-xs text-subtle mt-1">
+              يجب أن يبدأ الموعد بعد {MIN_BOOKING_NOTICE_MINUTES} دقيقة على الأقل من إرسال الطلب.
               يجب أن يقع الموعد بالكامل ضمن الأوقات المتاحة للمدرّس أعلاه بتوقيته المحلي ({teacher.timezone}).
             </p>
           </div>

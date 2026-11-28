@@ -313,7 +313,7 @@ export async function requestSession(
   if (startAt.getTime() - now.getTime() < MIN_BOOKING_NOTICE_MINUTES * 60 * 1000) {
     throw new DomainError(
       "TOO_SOON",
-      `يجب أن يبدأ موعد الجلسة بعد ${MIN_BOOKING_NOTICE_MINUTES / 60} ساعة على الأقل من إرسال الطلب`,
+      `يجب أن يبدأ موعد الجلسة بعد ${MIN_BOOKING_NOTICE_MINUTES} دقيقة على الأقل من إرسال الطلب`,
     );
   }
 

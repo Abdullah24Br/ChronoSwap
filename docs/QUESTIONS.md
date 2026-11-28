@@ -46,7 +46,7 @@ Unclear points: which week, which direction, and which statuses count.
 
 ### Q-11 ⭐ · FR-4.1 / FR-4.6 · Minimum notice for a booking request `CONFIRMED`
 A request can be sent for 10 minutes from now, which the teacher can't realistically answer. A session accepted less than 12h before its start can never be cancelled "in time".
-**Default:** sessions must start at least **2 hours** after the request. The teacher may accept until the start time. The UI warns both sides when accepting inside the 12h window that cancelling will count as absence.
+**Current rule:** sessions must start at least **30 minutes** after the request. The teacher may accept until the start time. The UI warns both sides when accepting inside the 12h window that cancelling will count as absence.
 
 ### Q-12 · FR-4.2 · Overlapping pending requests to the same teacher `DEFAULT`
 **Default:** several pending requests may overlap. When the teacher accepts one, every overlapping pending request to that teacher is auto-rejected with a refund (`FR-4.2:slot-taken`). New requests that overlap an already accepted session are refused immediately. The DB exclusion constraint guarantees that accepted sessions never overlap, for the teacher or for the learner.

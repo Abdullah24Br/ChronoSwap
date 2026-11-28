@@ -301,7 +301,7 @@ describe("Session Cancellation & No-Show Policy (FR-4.5 & FR-4.6)", () => {
   it("processes automated 15-minute no-show: both absent -> NO_SHOW_BOTH and refund learner", async () => {
     const { learner, teacher, skill } = await createTestUsersAndSkill();
 
-    const startAt = new Date(Date.now() + 3 * 60 * 60 * 1000); // 3 hours in future (Q-11 needs at least 2h)
+    const startAt = new Date(Date.now() + 3 * 60 * 60 * 1000); // 3 hours in future
     const session = await requestSession(learner.id, {
       teacherId: teacher.id,
       skillId: skill.id,
